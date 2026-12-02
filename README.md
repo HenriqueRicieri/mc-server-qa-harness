@@ -21,7 +21,7 @@ The load test (`src/load.test.ts`) spawns `BOT_COUNT` simulated players (default
 
 ## Sample CI output
 
-Rendered from live GitHub Actions run `#46925404892` artifacts (`gameplay-report.json` and `load-report.json`):
+Rendered from live GitHub Actions run `#46932612084` artifacts (`gameplay-report.json` and `load-report.json`):
 
 ![PaperMC 1.21.4 Live CI Run Report](docs/images/ci-run-summary.png)
 

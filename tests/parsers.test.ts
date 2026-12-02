@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { parsePaperMspt, parsePaperTps, stripFormattingCodes } from "../src/rcon.js";
-import { renderGameplayMarkdown, renderJUnitXml, renderLoadMarkdown } from "../src/report.js";
+import { renderCombinedHtmlReport, renderGameplayMarkdown, renderJUnitXml, renderLoadMarkdown } from "../src/report.js";
 
 test("stripFormattingCodes removes Minecraft section codes", () => {
   const input = "\u00a76TPS from last 1m, 5m, 15m: \u00a7a*20.0, \u00a7a19.8, \u00a7e19.5";
@@ -72,4 +72,32 @@ test("report renderers produce valid JUnit XML and Markdown summaries", () => {
     samples: [{ elapsedSec: 5, connectedBots: 8, tps1m: 20.0, tps5m: 20.0, msptAvg5s: 4.1, msptMax5s: 12.4 }],
   });
   assert.ok(loadMd.includes("8/8 connected"));
+
+  const html = renderCombinedHtmlReport(
+    {
+      suiteName: "Gameplay",
+      startedUtc: "2026-12-02T00:00:00Z",
+      durationMs: 1250,
+      passed: 1,
+      failed: 0,
+      cases: [{ name: "join", passed: true, durationMs: 400 }],
+    },
+    {
+      startedUtc: "2026-12-02T00:00:00Z",
+      botCountTarget: 8,
+      botCountConnected: 8,
+      npcCountSpawned: 40,
+      durationSec: 25,
+      minTpsThreshold: 17.5,
+      minTpsObserved: 20.0,
+      avgTpsObserved: 20.0,
+      maxMsptObserved: 12.4,
+      unexpectedDisconnects: [],
+      passed: true,
+      samples: [{ elapsedSec: 5, connectedBots: 8, tps1m: 20.0, tps5m: 20.0, msptAvg5s: 4.1, msptMax5s: 12.4 }],
+    },
+    "#46932612084",
+  );
+  assert.ok(html.includes("mc-server-qa-harness CI Report"));
+  assert.ok(html.includes("<svg"));
 });
