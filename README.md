@@ -1,5 +1,7 @@
 # mc-server-qa-harness
 
+[![Minecraft Server QA CI](https://github.com/HenriqueRicieri/mc-server-qa-harness/actions/workflows/ci.yml/badge.svg)](https://github.com/HenriqueRicieri/mc-server-qa-harness/actions/workflows/ci.yml)
+
 Automated gameplay regression and multi-bot load testing against a live PaperMC 1.21.4 server running in Docker.
 
 ## What this repo tests
