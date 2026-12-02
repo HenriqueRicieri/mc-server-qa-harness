@@ -19,6 +19,12 @@ The gameplay suite (`src/gameplay.suite.ts`) covers six deterministic checks:
 
 The load test (`src/load.test.ts`) spawns `BOT_COUNT` simulated players (default 8) alongside `ENTITY_COUNT` active villagers (default 40) inside the fenced arena, keeps the bots sprinting, rotating, and jumping, and samples Paper's `/tps` and `/mspt` over RCON every 5 seconds. The job fails if any bot disconnects unexpectedly or if 1-minute TPS drops below `MIN_TPS` (default 17.5).
 
+## Sample CI output
+
+Rendered from live GitHub Actions run `#46925404892` artifacts (`gameplay-report.json` and `load-report.json`):
+
+![PaperMC 1.21.4 Live CI Run Report](docs/images/ci-run-summary.png)
+
 ## Running locally
 
 Requirements: Docker (with Compose) and Node.js 22+.
