@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { isWithinPositionTolerance } from "../src/arena.js";
 import { parsePaperMspt, parsePaperTps, stripFormattingCodes } from "../src/rcon.js";
 import { renderCombinedHtmlReport, renderGameplayMarkdown, renderJUnitXml, renderLoadMarkdown } from "../src/report.js";
 
@@ -100,4 +101,11 @@ test("report renderers produce valid JUnit XML and Markdown summaries", () => {
   );
   assert.ok(html.includes("mc-server-qa-harness CI Report"));
   assert.ok(html.includes("<svg"));
+});
+
+test("isWithinPositionTolerance validates reconnect coordinates accurately", () => {
+  const expected = { x: 6, y: 81, z: -6 };
+  assert.equal(isWithinPositionTolerance({ x: 6.4, y: 81.0, z: -5.5 }, expected), true);
+  assert.equal(isWithinPositionTolerance({ x: 8.5, y: 81.0, z: -6.0 }, expected), false);
+  assert.equal(isWithinPositionTolerance({ x: 6.0, y: 83.2, z: -6.0 }, expected), false);
 });

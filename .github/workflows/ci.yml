@@ -57,6 +57,18 @@ jobs:
       - name: Run multiplayer gameplay regression suite
         run: npm run test:gameplay
 
+      - name: Verify harness fails on injected permission regression (negative gate)
+        run: |
+          set +e
+          FAULT_INJECT=permission REPORT_DIR=reports/fault-injection npm run test:gameplay
+          STATUS=$?
+          set -e
+          if [ "$STATUS" -eq 0 ]; then
+            echo "Expected fault-injected permission test to fail with non-zero exit code, but it exited 0."
+            exit 1
+          fi
+          echo "Negative gate passed: injected permission regression failed with exit code $STATUS."
+
       - name: Run multi-bot and NPC load stability test
         env:
           BOT_COUNT: ${{ github.event.inputs.bot_count || '8' }}

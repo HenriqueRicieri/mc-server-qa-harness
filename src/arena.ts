@@ -3,6 +3,24 @@ import type { Rcon } from "rcon-client";
 export const ARENA_FLOOR_Y = 80;
 export const ARENA_SPAWN_Y = 81;
 
+export interface Point3D {
+  x: number;
+  y: number;
+  z: number;
+}
+
+export function isWithinPositionTolerance(
+  actual: Point3D,
+  expected: Point3D,
+  horizontalTolerance = 1.5,
+  verticalTolerance = 1.5,
+): boolean {
+  const dx = actual.x - expected.x;
+  const dz = actual.z - expected.z;
+  const dy = Math.abs(actual.y - expected.y);
+  return Math.hypot(dx, dz) <= horizontalTolerance && dy <= verticalTolerance;
+}
+
 export async function resetTestArena(rcon: Rcon): Promise<void> {
   const commands = [
     "gamerule doDaylightCycle false",

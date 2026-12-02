@@ -93,3 +93,19 @@ export async function waitForCondition(
   }
   throw new Error(`Condition timed out after ${timeoutMs} ms: ${description}`);
 }
+
+export async function waitForAsyncCondition(
+  predicate: () => Promise<boolean>,
+  description: string,
+  timeoutMs = 10_000,
+  pollMs = 150,
+): Promise<void> {
+  const deadline = Date.now() + timeoutMs;
+  while (Date.now() < deadline) {
+    if (await predicate()) {
+      return;
+    }
+    await new Promise((r) => setTimeout(r, pollMs));
+  }
+  throw new Error(`Condition timed out after ${timeoutMs} ms: ${description}`);
+}
