@@ -1,0 +1,23 @@
+{
+  "name": "mc-server-qa-harness",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Automated gameplay regression and multi-bot TPS/MSPT load test harness for a Dockerized PaperMC server.",
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test:unit": "tsx --test tests/parsers.test.ts",
+    "test:gameplay": "tsx src/gameplay.suite.ts",
+    "test:load": "tsx src/load.test.ts"
+  },
+  "dependencies": {
+    "mineflayer": "^4.27.0",
+    "rcon-client": "^4.2.5",
+    "vec3": "^0.1.10"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2"
+  }
+}

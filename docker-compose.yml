@@ -1,0 +1,41 @@
+services:
+  mc-server:
+    image: itzg/minecraft-server:java21
+    container_name: mc-qa-paper
+    ports:
+      - "25565:25565"
+      - "25575:25575"
+    environment:
+      EULA: "TRUE"
+      TYPE: "PAPER"
+      VERSION: "1.21.4"
+      MEMORY: "2G"
+      ONLINE_MODE: "FALSE"
+      ENFORCE_SECURE_PROFILE: "FALSE"
+      ENABLE_RCON: "TRUE"
+      RCON_PASSWORD: "qa-rcon-password"
+      RCON_PORT: "25575"
+      LEVEL_TYPE: "FLAT"
+      DIFFICULTY: "normal"
+      MODE: "survival"
+      SPAWN_PROTECTION: "0"
+      ALLOW_NETHER: "FALSE"
+      ALLOW_FLIGHT: "TRUE"
+      MAX_PLAYERS: "40"
+      VIEW_DISTANCE: "6"
+      SIMULATION_DISTANCE: "6"
+      SYNC_CHUNK_WRITES: "FALSE"
+      COPY_CONFIG_DEST: "/data"
+      SYNC_SKIP_NEWER_IN_DESTINATION: "false"
+    volumes:
+      - ./server-config:/config:ro
+      - mc-qa-data:/data
+    healthcheck:
+      test: ["CMD", "mc-health"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+
+volumes:
+  mc-qa-data:

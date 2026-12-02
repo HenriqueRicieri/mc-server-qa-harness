@@ -1,0 +1,94 @@
+name: Minecraft Server QA CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: "0 7 * * 1-5"
+  workflow_dispatch:
+    inputs:
+      bot_count:
+        description: "Simulated players for the load test"
+        default: "8"
+      entity_count:
+        description: "AI entities spawned in the arena"
+        default: "40"
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  typecheck-and-unit:
+    name: Typecheck & Parser Unit Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run test:unit
+
+  server-gameplay-and-load:
+    name: Live PaperMC 1.21.4 Gameplay & Multi-Bot Load Test
+    needs: typecheck-and-unit
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - run: npm ci
+
+      - name: Start PaperMC 1.21.4 server in Docker
+        run: docker compose up -d --wait
+
+      - name: Run multiplayer gameplay regression suite
+        run: npm run test:gameplay
+
+      - name: Run multi-bot and NPC load stability test
+        env:
+          BOT_COUNT: ${{ github.event.inputs.bot_count || '8' }}
+          ENTITY_COUNT: ${{ github.event.inputs.entity_count || '40' }}
+          LOAD_DURATION_SEC: "25"
+          MIN_TPS: "17.5"
+        run: npm run test:load
+
+      - name: Publish QA summary to GitHub Step Summary
+        if: always()
+        run: |
+          if [ -f reports/gameplay-report.md ]; then
+            cat reports/gameplay-report.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+          if [ -f reports/load-report.md ]; then
+            cat reports/load-report.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Collect server logs for failure triage
+        if: always()
+        run: |
+          mkdir -p reports
+          docker cp mc-qa-paper:/data/logs/latest.log reports/paper-latest.log || true
+
+      - name: Upload JUnit, JSON, Markdown reports and server log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mc-server-qa-reports
+          path: reports
+          retention-days: 14
+
+      - name: Tear down PaperMC container
+        if: always()
+        run: docker compose down -v

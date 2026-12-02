@@ -1,0 +1,4 @@
+settings:
+  allow-end: false
+  connection-throttle: 0
+  query-plugins: false
